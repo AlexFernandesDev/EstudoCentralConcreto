@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estudo de Central de Concreto</title>
+  <link rel="stylesheet" href="style.css?v=1.1.0">
+  <!-- Chart.js CDN para Gráficos Dinâmicos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Firebase Compat SDKs para Histórico em Banco de Dados (Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="/__/firebase/init.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Barra Lateral (Sidebar) -->
+    <aside class="sidebar">
+      <div class="sidebar-logo" style="padding: 16px; border-bottom: 1px solid var(--border-color); background-color: var(--bg-secondary);">
+        <svg viewBox="0 0 200 64" width="100%" height="auto" style="display: block;">
+          <rect width="200" height="64" fill="#0C1424" rx="4" />
+          <!-- AG Monogram on the left -->
+          <text x="18" y="44" font-family="'Outfit', 'Inter', sans-serif" font-weight="900" font-size="28" fill="#ffffff" letter-spacing="-1">AG</text>
+          <!-- Divider line -->
+          <line x1="62" y1="14" x2="62" y2="50" stroke="#ffffff" stroke-width="1.5" opacity="0.3" />
+          <!-- Andrade Gutierrez brand name on the right -->
+          <text x="72" y="32" font-family="'Inter', sans-serif" font-weight="700" font-size="11" fill="#ffffff" letter-spacing="0.5">ANDRADE</text>
+          <text x="72" y="46" font-family="'Inter', sans-serif" font-weight="700" font-size="11" fill="#ffffff" letter-spacing="0.5">GUTIERREZ</text>
+        </svg>
+      </div>
+      
+      <nav class="nav-menu">
+        <li class="nav-item active" data-tab="setup">
+          <button>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            0. Página Inicial / Setup
+          </button>
+        </li>
+        <li class="nav-item" data-tab="demanda">
+          <button>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+            1. Demanda
+          </button>
+        </li>
+        <li class="nav-item" data-tab="dosagens">
+          <button>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+            2. Dosagens
+          </button>
+        </li>
+        <li class="nav-item" data-tab="histograma">
+          <button>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            3. Histograma
+          </button>
+        </li>
+        <li class="nav-item" data-tab="insumos">
+          <button>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            4. Insumos
+          </button>
+        </li>
+        <li class="nav-item" data-tab="premissas">
+          <button>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            5. Premissas
+          </button>
+        </li>
+        <li class="nav-item" data-tab="composicao">
+          <button>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              <line x1="12" y1="11" x2="12" y2="17"></line>
+              <line x1="9" y1="14" x2="15" y2="14"></line>
+            </svg>
+            6. Composição Central
+          </button>
+        </li>
+        <li class="nav-item" data-tab="resumo">
+          <button>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+            7. Resumo Final
+          </button>
+        </li>
+        <li class="nav-item" data-tab="comparativo">
+          <button>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <circle cx="12" cy="12" r="10"></circle>
+            </svg>
+            8. Comparativo de Mercado
+          </button>
+        </li>
+        <li class="nav-item" data-tab="historico">
+          <button>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            9. Histórico de Estudos
+          </button>
+        </li>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <!-- Seção de IA -->
+        <div style="border-top: 1px solid var(--border-color); margin: 0 0 12px 0; padding-top: 12px; display: flex; flex-direction: column; gap: 8px;" class="no-print">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px;">
+            <span style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 600;">Inteligência Artificial</span>
+            <button id="btn-config-ai" style="background: none; border: none; padding: 2px; color: var(--text-muted); cursor: pointer; display: flex; align-items: center;" title="Configurar API Key">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
+          <button class="btn-file-io animate-pulse" id="btn-generate-report" style="background: linear-gradient(135deg, rgba(0, 159, 227, 0.15), rgba(0, 105, 165, 0.15)); border: 1px solid rgba(0, 159, 227, 0.4); color: var(--accent-cyan); font-weight: 600; justify-content: center; gap: 8px;">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent-cyan); vertical-align: middle;">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+            Relatório de Viabilidade IA
+          </button>
+        </div>
+
+        <button class="btn-file-io" id="btn-export-excel" style="background-color: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2); color: #10b981;">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="color: #10b981;">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          Exportar para Excel (XLS)
+        </button>
+        <button class="btn-file-io" id="btn-export-pdf" style="background-color: rgba(0, 159, 227, 0.1); border-color: rgba(0, 159, 227, 0.2); color: var(--accent-orange);">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent-orange);">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Exportar para PDF
+        </button>
+        <button class="btn-file-io" id="btn-save-study" style="background-color: rgba(139, 92, 246, 0.1); border-color: rgba(139, 92, 246, 0.2); color: #8b5cf6;">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="color: #8b5cf6; vertical-align: middle; margin-right: 4px;">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+            <polyline points="7 3 7 8 15 8"></polyline>
+          </svg>
+          Salvar Estudo no Histórico
+        </button>
+        <button class="btn-file-io" id="btn-reset-values" style="background-color: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.2); color: var(--error-color);">
+          Resetar Modelo Padrão
+        </button>
+      </div>
+    </aside>
+    
+    <!-- Área de Conteúdo Principal -->
+    <main class="main-content">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-info">
+          <div class="project-title-container">
+            <h2>
+              Projeto: <span id="display-project-name">REIDI</span>
+              <span id="display-reidi-badge" class="project-badge-reidi">Com REIDI</span>
+            </h2>
+            <p>Cidade/Estado: <span id="display-location">MG</span></p>
+          </div>
+        </div>
+        <div class="topbar-kpi-bar">
+          <div class="kpi-quick-card">
+            <span class="kpi-label">Volume Total</span>
+            <span class="kpi-value" id="kpi-top-volume">0.00 m³</span>
+          </div>
+          <div class="kpi-quick-card">
+            <span class="kpi-label">Custo Geral (c/ REIDI)</span>
+            <span class="kpi-value" id="kpi-top-cost">R$ 0,00</span>
+          </div>
+        </div>
+      </header>
+      
+      <!-- Wrapper de Abas Dinâmicas -->
+      <div class="tab-content-wrapper">
+        
+        <!-- ==================== ABA PÁGINA INICIAL / SETUP ==================== -->
+        <section class="tab-pane active" id="pane-setup">
+          <div class="section-header">
+            <h3>0. Setup Inicial do Estudo</h3>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-secondary" id="btn-setup-load-template" style="background-color: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2); color: #10b981;">
+                Carregar Exemplo AG
+              </button>
+              <button class="btn btn-secondary" id="btn-setup-clear" style="background-color: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.2); color: var(--error-color);">
+                Limpar Tudo (Em Branco)
+              </button>
+            </div>
+          </div>
+          <p class="section-desc">Esta página permite inicializar um estudo completo do zero ou colar dados estruturados de planilhas do Excel de forma instantânea.</p>
+
+          <!-- 1. Identificação do Projeto -->
+          <div class="card" style="margin-bottom: 20px;">
+            <div class="card-title">Identificação do Projeto</div>
+            <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+              <div class="form-group">
+                <label>Nome do Projeto</label>
+                <input type="text" class="form-input" id="setup-proj-name" placeholder="Ex: Central do Sol">
+              </div>
+              <div class="form-group">
+                <label>Cidade / UF</label>
+                <div style="display: flex; gap: 8px;">
+                  <input type="text" class="form-input" id="setup-proj-city" placeholder="Ex: Belo Horizonte" style="flex: 3;">
+                  <input type="text" class="form-input" id="setup-proj-state" placeholder="UF" maxlength="2" style="flex: 1; text-align: center;">
+                </div>
+              </div>
+              <div class="form-group" style="grid-column: span 2; display: flex; align-items: center; gap: 10px; margin-top: 8px;">
+                <input type="checkbox" id="setup-proj-reidi" checked style="width: 18px; height: 18px; cursor: pointer;">
+                <label for="setup-proj-reidi" style="margin: 0; cursor: pointer; font-weight: 500;">
+                  Enquadramento Fiscal (REIDI) - Isenção de PIS/COFINS nos Insumos
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Tabelas de Colagem em Lote (Excel) -->
+          <div class="card" style="margin-bottom: 20px; border-left: 4px solid var(--accent-cyan);">
+            <div class="card-title" style="color: var(--accent-cyan); display: flex; align-items: center; justify-content: space-between;">
+              <span>Tabelas de Colagem em Lote do Excel (Selecione qualquer célula e pressione Ctrl+V para colar)</span>
+              <span style="font-size: 0.8rem; font-weight: normal; color: var(--text-muted);">Formato esperado: Dados tabulados copiados do Excel (TSV)</span>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 24px; margin-top: 16px;">
+              <!-- 1. Traços -->
+              <div class="setup-paste-box">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                  <label style="font-weight: 600; font-size: 0.95rem; color: var(--accent-cyan);">1. Traços de Concreto Declarados</label>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Colunas: Nome | FCK (MPa) | Tipo | Volume (m³) | Utilização | Obs</span>
+                </div>
+                <div class="table-container" style="max-height: 250px; overflow-y: auto;">
+                  <table class="custom-table" id="table-setup-tracos">
+                    <thead>
+                      <tr>
+                        <th style="width: 50px;">Item</th>
+                        <th>Nome do Concreto</th>
+                        <th style="width: 90px; text-align: right;">FCK (MPa)</th>
+                        <th style="width: 140px;">Tipo</th>
+                        <th style="width: 140px; text-align: right;">Volume (m³)</th>
+                        <th>Utilização</th>
+                        <th>Observações</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbody-setup-tracos">
+                      <!-- Gerado dinamicamente -->
+                    </tbody>
+                  </table>
+                </div>
+                <div style="margin-top: 8px; text-align: right;">
+                  <button class="btn btn-secondary btn-sm" id="btn-setup-add-row" style="background-color: rgba(0, 159, 227, 0.1); border-color: rgba(0, 159, 227, 0.2); color: var(--accent-cyan);">+ Adicionar Linha</button>
+                </div>
+              </div>
+
+              <!-- 2. Histograma -->
+              <div class="setup-paste-box">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                  <label style="font-weight: 600; font-size: 0.95rem; color: var(--accent-cyan);">2. Histograma de Distribuição Mensal (Meses 1 a 18)</label>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Cole os volumes mensais para cada traço</span>
+                </div>
+                <div class="table-container" style="max-height: 250px; overflow-y: auto;">
+                  <table class="custom-table" id="table-setup-histograma">
+                    <thead>
+                      <tr>
+                        <th style="width: 180px; min-width: 180px;" class="sticky-col">Traço de Concreto</th>
+                        <th>Mês 1</th><th>Mês 2</th><th>Mês 3</th><th>Mês 4</th><th>Mês 5</th><th>Mês 6</th>
+                        <th>Mês 7</th><th>Mês 8</th><th>Mês 9</th><th>Mês 10</th><th>Mês 11</th><th>Mês 12</th>
+                        <th>Mês 13</th><th>Mês 14</th><th>Mês 15</th><th>Mês 16</th><th>Mês 17</th><th>Mês 18</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbody-setup-histograma">
+                      <!-- Gerado dinamicamente -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- 3. Dosagens -->
+              <div class="setup-paste-box">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                  <label style="font-weight: 600; font-size: 0.95rem; color: var(--accent-cyan);">3. Dosagens e Consumos de Materiais por m³</label>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Colunas: Slump | Tipo | Cimento | Sílica | Areia N | Areia A | Brita 0 | Brita 1 | ASP | AP | Adit. Ext | Água | Gelo</span>
+                </div>
+                <div class="table-container" style="max-height: 250px; overflow-y: auto;">
+                  <table class="custom-table" id="table-setup-dosagens">
+                    <thead>
+                      <tr>
+                        <th style="width: 180px; min-width: 180px;" class="sticky-col">Traço de Concreto</th>
+                        <th style="width: 80px;">Slump</th>
+                        <th style="width: 130px;">Cimento Tipo</th>
+                        <th style="width: 90px;">Cimento</th>
+                        <th style="width: 80px;">Sílica</th>
+                        <th style="width: 90px;">Areia Nat</th>
+                        <th style="width: 90px;">Areia Art</th>
+                        <th style="width: 85px;">Brita 0</th>
+                        <th style="width: 85px;">Brita 1</th>
+                        <th style="width: 80px;">ASP</th>
+                        <th style="width: 80px;">AP</th>
+                        <th style="width: 85px;">Adit Ext</th>
+                        <th style="width: 80px;">Água</th>
+                        <th style="width: 80px;">Gelo</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbody-setup-dosagens">
+                      <!-- Gerado dinamicamente -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grid dos Inputs Restantes (Salários, Combustíveis, Locações) -->
+          <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-top: 20px;">
+            
+            <!-- 3. Salários & Encargos de Mão de Obra -->
+            <div class="card">
+              <div class="card-title">Salários & Encargos de Mão de Obra (Premissas)</div>
+              <div class="form-grid" style="grid-template-columns: 1fr 1fr; gap: 12px;" id="setup-mo-grid">
+                <div class="form-group">
+                  <label>Operador de Central <span class="unit">R$/Mês</span></label>
+                  <input type="number" class="form-input" id="setup-sal-op-central" value="0" step="100">
+                </div>
+                <div class="form-group">
+                  <label>Operador de Betoneira <span class="unit">R$/Mês</span></label>
+                  <input type="number" class="form-input" id="setup-sal-op-bt" value="0" step="100">
+                </div>
+                <div class="form-group">
+                  <label>Operador de Pá <span class="unit">R$/Mês</span></label>
+                  <input type="number" class="form-input" id="setup-sal-op-pa" value="0" step="100">
+                </div>
+                <div class="form-group">
+                  <label>Operador de Bomba <span class="unit">R$/Mês</span></label>
+                  <input type="number" class="form-input" id="setup-sal-op-bomba" value="0" step="100">
+                </div>
+                <div class="form-group">
+                  <label>Ajudante de Central <span class="unit">R$/Mês</span></label>
+                  <input type="number" class="form-input" id="setup-sal-aj-central" value="0" step="100">
+                </div>
+                <div class="form-group">
+                  <label>Ajudante de Bomba <span class="unit">R$/Mês</span></label>
+                  <input type="number" class="form-input" id="setup-sal-aj-bomba" value="0" step="100">
+                </div>
+                <div class="form-group">
+                  <label>Encarregado Geral <span class="unit">R$/Mês</span></label>
+                  <input type="number" class="form-input" id="setup-sal-encarregado" value="0" step="100">
+                </div>
+                <div class="form-group">
+                  <label>Mochila (Indiretos/EPI) <span class="unit">R$/Mês</span></label>
+                  <input type="number" class="form-input" id="setup-sal-mochila" value="0" step="100">
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Combustíveis & Obras Civis (Premissas) -->
+            <div class="card">
+              <div class="card-title">Combustíveis & Obras Civis (Premissas)</div>
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div class="form-grid" style="grid-template-columns: 1fr 1fr; gap: 12px;">
+                  <div class="form-group">
+                    <label>Preço Diesel <span class="unit">R$/Litro</span></label>
+                    <input type="number" class="form-input" id="setup-prem-diesel" value="0" step="0.01">
+                  </div>
+                  <div class="form-group">
+                    <label>Horas Diárias Equip. <span class="unit">horas/dia</span></label>
+                    <input type="number" class="form-input" id="setup-prem-eq-hours" value="0" step="0.5">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Obras Civis Central Tow Go <span class="unit">R$ VB</span></label>
+                  <input type="number" class="form-input" id="setup-prem-oc-towgo" value="0" step="5000">
+                </div>
+                <div class="form-group">
+                  <label>Obras Civis Central Fixa <span class="unit">R$ VB</span></label>
+                  <input type="number" class="form-input" id="setup-prem-oc-fixa" value="0" step="5000">
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. Locação Mensal de Equipamentos (Composição Central) -->
+            <div class="card">
+              <div class="card-title">Locação Mensal de Equipamentos (Composição Central)</div>
+              <div class="form-grid" style="grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                  <label>Central de Concreto <span class="unit">R$/Mês</span></label>
+                  <input type="number" class="form-input" id="setup-loc-central" value="0" step="1000">
+                </div>
+                <div class="form-group">
+                  <label>Betoneira (BT) <span class="unit">R$/Mês</span></label>
+                  <input type="number" class="form-input" id="setup-loc-betoneira" value="0" step="1000">
+                </div>
+                <div class="form-group">
+                  <label>Pá Carregadeira (PA) <span class="unit">R$/Mês</span></label>
+                  <input type="number" class="form-input" id="setup-loc-pa" value="0" step="1000">
+                </div>
+                <div class="form-group">
+                  <label>Gerador <span class="unit">R$/Mês</span></label>
+                  <input type="number" class="form-input" id="setup-loc-gerador" value="0" step="1000">
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== ABA DEMANDA ==================== -->
+        <section class="tab-pane" id="pane-demanda">
+          <div class="section-header">
+            <h3>Dados Iniciais e Demanda</h3>
+            <button class="btn btn-primary" id="btn-add-tracao">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Adicionar Traço
+            </button>
+          </div>
+          <p class="section-desc">Insira as premissas gerais do projeto e declare a lista de concretos a serem utilizados na obra.</p>
+          
+          <div class="card">
+            <div class="card-title">Identificação do Projeto</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Nome do Projeto</label>
+                <input type="text" class="form-input" id="input-proj-name" value="REIDI">
+              </div>
+              <div class="form-group">
+                <label>Cidade</label>
+                <input type="text" class="form-input" id="input-proj-city" value="">
+              </div>
+              <div class="form-group">
+                <label>Estado</label>
+                <input type="text" class="form-input" id="input-proj-state" value="MG" maxlength="2">
+              </div>
+              <div class="form-group">
+                <label>Enquadramento Fiscal (REIDI) <span class="unit">PIS/COFINS Exent</span></label>
+                <select class="form-input" id="input-proj-reidi">
+                  <option value="true" selected>Sim (Projeto com Benefício REIDI)</option>
+                  <option value="false">Não (Tributação de Insumos Normal)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-title">Traços de Concreto Declarados</div>
+            <div class="table-container">
+              <table class="custom-table" id="table-demanda">
+                <thead>
+                  <tr>
+                    <th style="width: 60px;">Item</th>
+                    <th>Concreto</th>
+                    <th style="width: 120px;">FCK (MPa)</th>
+                    <th style="width: 150px;">Tipo</th>
+                    <th style="width: 100px;">Unidade</th>
+                    <th style="width: 150px; text-align: right;">Volume Declarado</th>
+                    <th>Utilização</th>
+                    <th>Observações</th>
+                    <th style="width: 80px; text-align: center;">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-demanda">
+                  <!-- Inserido dinamicamente via JS -->
+                </tbody>
+              </table>
+            </div>
+            <div class="text-right bold text-accent-cyan" style="font-size: 1.1rem; padding-right: 16px;">
+              Volume Total Acumulado: <span id="demanda-total-volume">0.00</span> m³
+            </div>
+          </div>
+        </section>
+        
+        <!-- ==================== ABA DOSAGENS ==================== -->
+        <section class="tab-pane" id="pane-dosagens">
+          <div class="section-header">
+            <h3>Dosagens dos Traços (Massa Seca / m³)</h3>
+          </div>
+          <p class="section-desc">Defina as proporções de cada material por m³ para cada traço. A relação Água/Cimento é calculada automaticamente.</p>
+          
+          <div class="card">
+            <div class="table-container" style="overflow-x: auto;">
+              <table class="custom-table" id="table-dosagens" style="min-width: 1600px;">
+                <thead>
+                  <tr>
+                    <th class="sticky-col" style="width: 200px;">Concreto</th>
+                    <th style="width: 80px;">FCK</th>
+                    <th style="width: 120px;">Tipo</th>
+                    <th style="width: 90px; text-align: right;">Slump (cm)</th>
+                    <th style="width: 160px; text-align: left;">Cimento Tipo <br><label style="font-size:0.68rem; font-weight:normal; text-transform:none; color:var(--text-muted); cursor:pointer;"><input type="checkbox" id="chk-replicate-cimento" style="vertical-align:middle; margin-right:3px;">Replicar todos</label></th>
+                    <th style="width: 100px; text-align: right;">Cimento (kg)</th>
+                    <th style="width: 100px; text-align: right;">Sílica (kg)</th>
+                    <th style="width: 110px; text-align: right;">Areia Nat. (kg)</th>
+                    <th style="width: 110px; text-align: right;">Areia Art. (kg)</th>
+                    <th style="width: 100px; text-align: right;">Brita 0 (kg)</th>
+                    <th style="width: 100px; text-align: right;">Brita 1 (kg)</th>
+                    <th style="width: 100px; text-align: right;">Aditivo SP (kg)</th>
+                    <th style="width: 100px; text-align: right;">Aditivo PF (kg)</th>
+                    <th style="width: 110px; text-align: right;">Aditivo Ext (kg)</th>
+                    <th style="width: 100px; text-align: right;">Água (L)</th>
+                    <th style="width: 100px; text-align: right;">Gelo (kg)</th>
+                    <th style="width: 100px; text-align: right; background-color: rgba(16, 185, 129, 0.05); color: var(--accent-emerald);">A/C Calculado</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-dosagens">
+                  <!-- Inserido dinamicamente via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+        
+        <!-- ==================== ABA HISTOGRAMA ==================== -->
+        <section class="tab-pane" id="pane-histograma">
+          <div class="section-header">
+            <h3>Cronograma Físico e Dimensionamento Logístico</h3>
+          </div>
+          <p class="section-desc">Planeje a alocação de volume mês a mês e acompanhe o dimensionamento de caminhões betoneiras, geradores e mão de obra contratada.</p>
+          
+          <div class="card">
+            <div class="card-title">Parâmetros Operacionais da Obra</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Data de Início da Obra</label>
+                <input type="month" class="form-input" id="input-hist-start-date" value="2023-06">
+              </div>
+              <div class="form-group">
+                <label>Dias Trabalhados no Mês <span class="unit">dias</span></label>
+                <input type="number" class="form-input" id="input-hist-working-days" value="22" min="1" max="31">
+              </div>
+              <div class="form-group">
+                <label>Horas de Central por Dia <span class="unit">horas</span></label>
+                <input type="number" class="form-input" id="input-hist-daily-hours" value="7" min="1" max="24" step="0.5">
+              </div>
+              <div class="form-group">
+                <label>Efetividade da Central <span class="unit">%</span></label>
+                <input type="number" class="form-input" id="input-hist-plant-eff" value="0.7" min="0.1" max="1.0" step="0.05">
+              </div>
+              <div class="form-group">
+                <label>Eficiência Operacional Betoneiras <span class="unit">%</span></label>
+                <input type="number" class="form-input" id="input-hist-bt-eff" value="0.85" min="0.1" max="1.0" step="0.05">
+              </div>
+              <div class="form-group">
+                <label>DMT do Trajeto (Ida) <span class="unit">km</span></label>
+                <input type="number" class="form-input" id="input-hist-dmt" value="15" min="0.1" step="0.5">
+              </div>
+              <div class="form-group">
+                <label>Capacidade Útil da Betoneira (BT) <span class="unit">m³</span></label>
+                <input type="number" class="form-input" id="input-hist-bt-volume" value="6" min="1" step="0.5">
+              </div>
+            </div>
+            
+            <div class="m-t-20 bg-alert-dark">
+              <div class="form-grid">
+                <div class="form-group"><label>Espera+manobra</label><input type="number" class="form-input" id="input-t-espera" value="3" min="0"></div>
+                <div class="form-group"><label>Carga</label><input type="number" class="form-input" id="input-t-carga" value="10" min="0"></div>
+                <div class="form-group"><label>Mistura</label><input type="number" class="form-input" id="input-t-mistura" value="5" min="0"></div>
+                <div class="form-group"><label>Ida</label><input type="text" class="form-input" id="input-t-ida" readonly value="00:30:00"></div>
+                <div class="form-group"><label>Descarga</label><input type="number" class="form-input" id="input-t-descarga" value="50" min="0"></div>
+                <div class="form-group"><label>Volta</label><input type="text" class="form-input" id="input-t-volta" readonly value="00:22:30"></div>
+                <div class="form-group"><label>Reposicionamento</label><input type="number" class="form-input" id="input-t-repos" value="2" min="0"></div>
+              </div>
+              <div class="m-t-20 bold flex-row-center" style="font-size: 0.95rem;">
+                <div>Ciclo Total da BT: <span id="display-cycle-time" class="text-accent-cyan">02:02:30</span></div>
+                <div>Viagens/BT/dia (8h base): <span id="display-trips-per-day" class="text-accent-cyan">3</span></div>
+                <div>Capacidade de Carga Diária por BT: <span id="display-vol-per-bt-day" class="text-accent-cyan">18.00</span> m³</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="excel-paste-container">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+            </svg>
+            <p>
+              <strong>Importação Direta do Excel (Ctrl+V):</strong> Clique em qualquer célula do grid de volumes mensais abaixo e cole os dados copiados do Excel (TSV). A tabela será autopreenchida a partir daquela posição.
+            </p>
+          </div>
+
+          <!-- 1. Matriz de Volumes -->
+          <div class="card">
+            <div class="card-title">Inserção de Volume Mensal (m³)</div>
+            <div class="table-container" style="overflow-x: auto;">
+              <table class="custom-table" id="table-histograma-volumes" style="min-width: 2400px;">
+                <thead>
+                  <tr id="thead-row-months-volumes">
+                    <th class="sticky-col" style="width: 200px;">Concreto</th>
+                    <th style="width: 100px; text-align: right;">Total Traço</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-histograma-volumes">
+                  <!-- Inserido dinamicamente via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+          <!-- 2. Indicadores de Produção -->
+          <div class="subtable-header">Indicadores de Produção da Central</div>
+          <div class="card">
+            <div class="table-container" style="overflow-x: auto;">
+              <table class="custom-table" id="table-histograma-indicadores" style="min-width: 2400px;">
+                <thead>
+                  <tr id="thead-row-months-indicadores">
+                    <th class="sticky-col" style="width: 200px;">Indicador</th>
+                    <th style="width: 100px; text-align: right;">Média/Total</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-histograma-indicadores">
+                  <!-- Inserido dinamicamente via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 3. Locações de Equipamentos -->
+          <div class="subtable-header">Dimensionamento de Frota (Locações Mensais)</div>
+          <div class="card">
+            <div class="table-container" style="overflow-x: auto;">
+              <table class="custom-table" id="table-histograma-equipamentos" style="min-width: 2400px;">
+                <thead>
+                  <tr id="thead-row-months-equipamentos">
+                    <th class="sticky-col" style="width: 200px;">Equipamento para Locação</th>
+                    <th style="width: 100px; text-align: right;">Meses de Contrato</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-histograma-equipamentos">
+                  <!-- Inserido dinamicamente via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 4. Efetivo de Mão de Obra -->
+          <div class="subtable-header">Efetivo de Mão de Obra Contratada</div>
+          <div class="card">
+            <div class="table-container" style="overflow-x: auto;">
+              <table class="custom-table" id="table-histograma-maodeobra" style="min-width: 2400px;">
+                <thead>
+                  <tr id="thead-row-months-maodeobra">
+                    <th class="sticky-col" style="width: 200px;">Função / Cargo</th>
+                    <th style="width: 100px; text-align: right;">Efetivo Acumulado</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-histograma-maodeobra">
+                  <!-- Inserido dinamicamente via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+        
+        <!-- ==================== ABA INSUMOS ==================== -->
+        <section class="tab-pane" id="pane-insumos">
+          <div class="section-header">
+            <h3>Custo dos Materiais e Consolidação de Insumos</h3>
+          </div>
+          <p class="section-desc">Configure os preços de compra dos insumos (sem impostos) e analise os volumes consolidados do projeto.</p>
+          
+          <div class="card">
+            <div class="card-title">Preços Unitários de Mercado dos Materiais</div>
+            <div id="container-precos-insumos" style="display: flex; flex-direction: column; gap: 16px;">
+              <!-- Inserido dinamicamente via JS para os 11 insumos -->
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-title">Consolidação Geral de Compras e Share de Custos</div>
+            <div class="table-container">
+              <table class="custom-table" id="table-insumos-resumo">
+                <thead>
+                  <tr>
+                    <th>Material</th>
+                    <th style="width: 120px; text-align: center;">Unidade</th>
+                    <th style="width: 180px; text-align: right;">Volume Total Com Perda</th>
+                    <th style="width: 180px; text-align: right;">Custo Unitário de Compra</th>
+                    <th style="width: 180px; text-align: right;">Custo Unitário c/ REIDI</th>
+                    <th style="width: 220px; text-align: right;">Custo Total Acumulado</th>
+                    <th style="width: 220px; text-align: right;">Custo Total c/ REIDI</th>
+                    <th style="width: 120px; text-align: right;">Share de Custo</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-insumos-resumo">
+                  <!-- Inserido dinamicamente via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-title">Detalhe das Receitas de Materiais (Por Concreto)</div>
+            <div class="form-grid" id="container-insumos-detalhe-cards">
+              <!-- Inserido dinamicamente via JS (tabelas individuais de custo de cada concreto) -->
+            </div>
+          </div>
+        </section>
+        
+        <!-- ==================== ABA PREMISSAS ==================== -->
+        <section class="tab-pane" id="pane-premissas">
+          <div class="section-header">
+            <h3>Premissas de Custos Operacionais</h3>
+          </div>
+          <p class="section-desc">Insira as premissas de salários de mão de obra, mobilização de frota e consumo de combustível. Valores consolidados abaixo são calculados.</p>
+          
+          <div class="form-grid">
+            <!-- Mão de Obra -->
+            <div class="card">
+              <div class="card-title">Salários & Encargos de Mão de Obra</div>
+              <div style="display: flex; flex-direction: column; gap: 12px;" id="container-premissas-mo">
+                <!-- Inserido dinamicamente via JS -->
+              </div>
+            </div>
+            
+            <!-- Outros Custos -->
+            <div class="card">
+              <div class="card-title">Combustíveis & Obras Civis</div>
+              <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div class="form-group">
+                  <label>Diesel <span class="unit">R$/Litro</span></label>
+                  <input type="number" class="form-input" id="input-prem-diesel" value="6.82" step="0.01">
+                </div>
+                <div class="form-group">
+                  <label>Obras Civis Central Tow Go <span class="unit">R$ VB</span></label>
+                  <input type="number" class="form-input" id="input-prem-oc-towgo" value="230000" step="1000">
+                </div>
+                <div class="form-group">
+                  <label>Obras Civis Central Fixa (60m³/h) <span class="unit">R$ VB</span></label>
+                  <input type="number" class="form-input" id="input-prem-oc-fixa" value="250000" step="1000">
+                </div>
+                <div class="form-group">
+                  <label>Horas Diárias Operação do Equipamento <span class="unit">horas/dia</span></label>
+                  <input type="number" class="form-input" id="input-prem-eq-hours" value="6" step="0.5">
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Tabela de Mobilização -->
+          <div class="card">
+            <div class="card-title">Custos de Mobilização e Desmobilização de Equipamentos</div>
+            <div class="table-container">
+              <table class="custom-table" id="table-premissas-mob">
+                <thead>
+                  <tr>
+                    <th>Equipamento</th>
+                    <th>Cidade de Origem</th>
+                    <th style="width: 120px; text-align: right;">DMT (km)</th>
+                    <th style="width: 100px; text-align: right;">Nº EQ</th>
+                    <th>Equipamento para Transporte</th>
+                    <th style="width: 180px; text-align: right;">Custo Unitário</th>
+                    <th style="width: 180px; text-align: right;">Custo Total</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-premissas-mob">
+                  <!-- Inserido dinamicamente via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+          <!-- Consumo de Diesel Consolidado (Comparativo de Métodos) -->
+          <div class="card" style="border-left: 4px solid var(--accent-orange);">
+            <div class="card-title">Consumo de Diesel Estimado dos Equipamentos (Fórmulas do Modelo)</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Betoneira Consumo <span class="unit">L/h</span></label>
+                <input type="number" class="form-input" id="input-prem-con-bt" value="9.64" step="0.01">
+              </div>
+              <div class="form-group">
+                <label>Pá Carregadeira Consumo <span class="unit">L/h</span></label>
+                <input type="number" class="form-input" id="input-prem-con-pa" value="10.76" step="0.01">
+              </div>
+              <div class="form-group">
+                <label>Gerador Consumo <span class="unit">L/h</span></label>
+                <input type="number" class="form-input" id="input-prem-con-ger" value="35.00" step="0.01">
+              </div>
+              <div class="form-group">
+                <label>Bomba Consumo <span class="unit">L/h</span></label>
+                <input type="number" class="form-input" id="input-prem-con-bomba" value="9.50" step="0.01">
+              </div>
+            </div>
+            
+            <div class="subtable-header">Demonstrativo 1: Consumo Diesel por Locações-Meses (Método Opex Planilha)</div>
+            <div class="table-container">
+              <table class="custom-table" id="table-premissas-diesel-details">
+                <thead>
+                  <tr>
+                    <th>Equipamento</th>
+                    <th style="width: 120px; text-align: right;">Diesel (L/H)</th>
+                    <th style="width: 120px; text-align: right;">H/dia</th>
+                    <th style="width: 120px; text-align: right;">Unid * Meses</th>
+                    <th style="width: 120px; text-align: right;">Horas/mês</th>
+                    <th style="width: 150px; text-align: right;">Horas Total</th>
+                    <th style="width: 180px; text-align: right;">Consumo Total (L)</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-premissas-diesel-details">
+                  <!-- Inserido dinamicamente via JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="subtable-header">Demonstrativo 2: Consumo Diesel das Betoneiras por Viagens Realizadas (Volume Real)</div>
+            <div class="table-container">
+              <table class="custom-table" id="table-premissas-diesel-trips">
+                <thead>
+                  <tr>
+                    <th>Equipamento</th>
+                    <th style="width: 120px; text-align: right;">Diesel (L/H)</th>
+                    <th style="width: 150px; text-align: right;">Nº de Viagens</th>
+                    <th style="width: 120px; text-align: right;">Perda Operac.</th>
+                    <th style="width: 150px; text-align: right;">Horas Ciclo Total</th>
+                    <th style="width: 180px; text-align: right;">Horas com Perda</th>
+                    <th style="width: 180px; text-align: right;">Consumo Total (L)</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-premissas-diesel-trips">
+                  <!-- Inserido dinamicamente via JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="subtable-header">Demonstrativo 3: Consumo Diesel do Gerador e Pá Carregadeira por Prod. Média (Volume Real)</div>
+            <div class="table-container">
+              <table class="custom-table" id="table-premissas-diesel-prod">
+                <thead>
+                  <tr>
+                    <th>Equipamento</th>
+                    <th style="width: 120px; text-align: right;">Diesel (L/H)</th>
+                    <th style="width: 180px; text-align: right;">Prod. Média (m³/h)</th>
+                    <th style="width: 120px; text-align: right;">Perda Operac.</th>
+                    <th style="width: 150px; text-align: right;">Horas Efetivas</th>
+                    <th style="width: 180px; text-align: right;">Horas com Perda</th>
+                    <th style="width: 180px; text-align: right;">Consumo Total (L)</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-premissas-diesel-prod">
+                  <!-- Inserido dinamicamente via JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="subtable-header">Resumo Comparativo de Consumo de Combustível</div>
+            <div class="form-grid">
+              <div class="form-group bg-alert-dark" style="border-left-color: var(--accent-orange); padding: 12px; margin-top: 10px;">
+                <label style="font-weight: 600;">Consumo Total - Método 1 (Locação-Meses)</label>
+                <div class="bold text-accent-cyan" style="font-size: 1.25rem; margin-top: 4px;" id="display-total-diesel-m1">0.00 Litros</div>
+                <span style="font-size: 0.72rem; color: var(--text-muted);">Com base nos meses de frota contratados</span>
+              </div>
+              <div class="form-group bg-alert-dark" style="border-left-color: var(--accent-cyan); padding: 12px; margin-top: 10px;">
+                <label style="font-weight: 600;">Consumo Total - Método 2 (Volume Real / Produtivo)</label>
+                <div class="bold text-accent-cyan" style="font-size: 1.25rem; margin-top: 4px;" id="display-total-diesel-m2">0.00 Litros</div>
+                <span style="font-size: 0.72rem; color: var(--text-muted);">Com base no volume real e viagens efetuadas</span>
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        <!-- ==================== ABA COMPOSIÇÃO CENTRAL ==================== -->
+        <section class="tab-pane" id="pane-composicao">
+          <div class="section-header">
+            <h3>Composição do Custo Operacional da Central</h3>
+          </div>
+          <p class="section-desc">Apenas os valores de locação mensal são editáveis. O amortecimento das despesas é calculado proporcionalmente pelo volume total de concreto.</p>
+          
+          <div class="card">
+            <div class="card-title">Custo de Locação Mensal de Equipamentos (Editável)</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Locação Central Móvel <span class="unit">R$/mês</span></label>
+                <input type="number" class="form-input" id="input-comp-loc-central" value="60000" step="1000">
+              </div>
+              <div class="form-group">
+                <label>Locação Betoneira (Caminhão) <span class="unit">R$/mês</span></label>
+                <input type="number" class="form-input" id="input-comp-loc-bt" value="27500" step="500">
+              </div>
+              <div class="form-group">
+                <label>Locação Pá Carregadeira <span class="unit">R$/mês</span></label>
+                <input type="number" class="form-input" id="input-comp-loc-pa" value="25000" step="500">
+              </div>
+              <div class="form-group">
+                <label>Locação Gerador 200 kva <span class="unit">R$/mês</span></label>
+                <input type="number" class="form-input" id="input-comp-loc-ger" value="8200" step="200">
+              </div>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-title">Planilha de Custo Operacional Amortizado (Opex + Capex Central)</div>
+            <div class="table-container">
+              <table class="custom-table" id="table-composicao-central">
+                <thead>
+                  <tr>
+                    <th style="width: 60px;">Item</th>
+                    <th>Descrição do Item Operacional</th>
+                    <th style="width: 100px; text-align: center;">UND</th>
+                    <th style="width: 140px; text-align: right;">Quantidade</th>
+                    <th style="width: 160px; text-align: right;">Unitário</th>
+                    <th style="width: 180px; text-align: right;">Custo Total</th>
+                    <th style="width: 180px; text-align: right;">Custo Total c/ REIDI</th>
+                    <th style="width: 100px; text-align: right;">Share Geral</th>
+                    <th style="width: 100px; text-align: right;">Share Central</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-composicao-central">
+                  <!-- Inserido dinamicamente via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-title">Diluição Operacional nos Concretos (Preço de m³ Amortizado)</div>
+            <div class="table-container">
+              <table class="custom-table" id="table-composicao-diluicao">
+                <thead>
+                  <tr>
+                    <th style="width: 60px;">Item</th>
+                    <th>Descrição do Concreto</th>
+                    <th style="width: 150px; text-align: right;">Volume (m³)</th>
+                    <th style="width: 180px; text-align: right;">Custo Material (m³)</th>
+                    <th style="width: 180px; text-align: right;">Custo Material c/ REIDI (m³)</th>
+                    <th style="width: 180px; text-align: right; background-color: rgba(6, 182, 212, 0.05);">Custo Diluído Unitário</th>
+                    <th style="width: 180px; text-align: right; background-color: rgba(16, 185, 129, 0.05);">Custo Diluído c/ REIDI</th>
+                    <th style="width: 180px; text-align: right;">Custo Total</th>
+                    <th style="width: 180px; text-align: right;">Custo Total c/ REIDI</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-composicao-diluicao">
+                  <!-- Inserido dinamicamente via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+        
+        <!-- ==================== ABA RESUMO ==================== -->
+        <section class="tab-pane" id="pane-resumo">
+          <div class="section-header">
+            <h3>Painel Geral de Viabilidade Econômica</h3>
+          </div>
+          
+          <!-- KPIs -->
+          <div class="dashboard-grid">
+            <div class="kpi-card">
+              <div class="kpi-card-content">
+                <span class="kpi-card-title">Volume Total Produzido</span>
+                <span class="kpi-card-value" id="resumo-kpi-volume">0 m³</span>
+              </div>
+              <div class="kpi-card-icon emerald">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                </svg>
+              </div>
+            </div>
+            
+            <div class="kpi-card">
+              <div class="kpi-card-content">
+                <span class="kpi-card-title">Custo Médio por m³ (c/ REIDI)</span>
+                <span class="kpi-card-value" id="resumo-kpi-avg-cost">R$ 0,00</span>
+                <div class="kpi-card-footer">
+                  Sem REIDI: <span id="resumo-kpi-avg-cost-no-reidi">R$ 0,00</span>
+                </div>
+              </div>
+              <div class="kpi-card-icon cyan">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="1" x2="12" y2="23"></line>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+              </div>
+            </div>
+            
+            <div class="kpi-card">
+              <div class="kpi-card-content">
+                <span class="kpi-card-title">Economia REIDI Tributária</span>
+                <span class="kpi-card-value" id="resumo-kpi-saving">R$ 0,00</span>
+                <div class="kpi-card-footer saving">
+                  Redução de <span id="resumo-kpi-saving-percent">0.0%</span> no projeto
+                </div>
+              </div>
+              <div class="kpi-card-icon violet">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                  <polyline points="2 17 12 22 22 17"></polyline>
+                  <polyline points="2 12 12 17 22 12"></polyline>
+                </svg>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Gráficos -->
+          <div class="charts-grid">
+            <div class="chart-wrapper">
+              <div class="card-title">Histograma de Produção Mensal (m³ / Mês)</div>
+              <div class="chart-container">
+                <canvas id="chart-production-monthly"></canvas>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <div class="card-title">Estrutura de Custos da Central</div>
+              <div class="chart-container">
+                <canvas id="chart-cost-breakdown"></canvas>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Tabela Comparativa de Traços -->
+          <div class="card">
+            <div class="card-title">Comparação de Custos por Traço de Concreto</div>
+            <div class="table-container">
+              <table class="custom-table" id="table-resumo-final">
+                <thead>
+                  <tr>
+                    <th style="width: 60px;">Item</th>
+                    <th>Descrição do Concreto</th>
+                    <th style="width: 150px; text-align: right;">Volume Total (m³)</th>
+                    <th style="width: 180px; text-align: right;">Preço Unitário Sem REIDI</th>
+                    <th style="width: 180px; text-align: right;">Preço Unitário c/ REIDI</th>
+                    <th style="width: 220px; text-align: right;">Preço Total Sem REIDI</th>
+                    <th style="width: 220px; text-align: right;">Preço Total c/ REIDI</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-resumo-final">
+                  <!-- Inserido dinamicamente via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tabela de Comparativo de Mercado no Resumo (Exclusiva para Relatório/Impressão PDF) -->
+          <div class="card" id="card-resumo-comparativo-mercado" style="display: none; margin-top: 24px;">
+            <div class="card-title">Comparativo de Custos: Produção Interna vs. Mercado</div>
+            <div class="table-container">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Descrição do Concreto</th>
+                    <th style="width: 140px; text-align: right;">Volume (m³)</th>
+                    <th style="width: 160px; text-align: right;">Custo Interno (Sem REIDI)</th>
+                    <th style="width: 160px; text-align: right;">Preço Fornecedor</th>
+                    <th style="width: 140px; text-align: right;">Diferença Unit.</th>
+                    <th style="width: 120px; text-align: right;">Diferença (%)</th>
+                    <th style="width: 180px; text-align: right;">Total Interno</th>
+                    <th style="width: 180px; text-align: right;">Total Fornecedor</th>
+                    <th style="width: 180px; text-align: right;">Economia Total</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-resumo-comparativo-mercado">
+                  <!-- Inserido dinamicamente via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Card do Relatório Executivo Gerado por IA -->
+          <div class="card" id="card-ai-report" style="display: none; margin-top: 24px;">
+            <div class="card-title flex-row-center">
+              <span style="display: flex; align-items: center; gap: 8px;">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--accent-cyan)" stroke-width="2">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                  <polyline points="2 17 12 22 22 17"></polyline>
+                  <polyline points="2 12 12 17 22 12"></polyline>
+                </svg>
+                Parecer Técnico &amp; Relatório de Viabilidade IA
+              </span>
+              <div class="no-print" style="display: flex; gap: 8px;">
+                <button class="btn" id="btn-copy-ai-report" style="padding: 6px 12px; font-size: 0.8rem; background-color: rgba(255, 255, 255, 0.05); border-color: var(--border-color); color: var(--text-main);">Copiar Texto</button>
+                <button class="btn" id="btn-print-ai-report" style="padding: 6px 12px; font-size: 0.8rem; background-color: var(--accent-blue); border-color: var(--accent-blue); color: #ffffff;">Imprimir Relatório</button>
+              </div>
+            </div>
+            
+            <!-- Loading State -->
+            <div id="ai-report-loading" style="display: none; padding: 40px 20px; text-align: center;">
+              <div class="shimmer-pulse" style="width: 80px; height: 80px; border-radius: 50%; background: rgba(0, 159, 227, 0.1); margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;">
+                <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="var(--accent-cyan)" stroke-width="2" class="spin" style="animation: spin 2s linear infinite;">
+                  <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                </svg>
+              </div>
+              <h4 id="ai-loading-step" style="color: var(--text-main); margin-bottom: 8px;">Iniciando análise dos dados...</h4>
+              <p style="color: var(--text-muted); font-size: 0.85rem;">O Gemini está processando as premissas logísticas e de custo.</p>
+            </div>
+            
+            <!-- Result Content -->
+            <div id="ai-report-content" style="padding: 16px; font-size: 0.95rem; line-height: 1.6; color: var(--text-main); border-top: 1px solid var(--border-color);">
+              <!-- Renderizado dinamicamente pelo JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== ABA COMPARATIVO DE MERCADO ==================== -->
+        <section class="tab-pane" id="pane-comparativo">
+          <div class="section-header">
+            <h3>8. Comparativo com Preços de Mercado</h3>
+          </div>
+          <p class="section-desc">Insira abaixo os preços unitários por m³ cobrados por fornecedores terceiros para os mesmos traços. O sistema calculará a diferença econômica da produção própria em lote sem REIDI.</p>
+          
+          <div class="card">
+            <div class="card-title">Comparação Direta por Traço (Produção vs. Fornecedor)</div>
+            <div class="table-container">
+              <table class="custom-table" id="table-comparativo-mercado">
+                <thead>
+                  <tr>
+                    <th style="width: 50px;">Item</th>
+                    <th>Descrição do Concreto</th>
+                    <th style="width: 120px; text-align: right;">Volume (m³)</th>
+                    <th style="width: 160px; text-align: right;">Nosso Custo (Sem REIDI)</th>
+                    <th style="width: 180px; text-align: right;">Preço Fornecedor (R$/m³)</th>
+                    <th style="width: 150px; text-align: right;">Diferença Unit.</th>
+                    <th style="width: 110px; text-align: right;">Diferença (%)</th>
+                    <th style="width: 160px; text-align: right;">Total Interno</th>
+                    <th style="width: 160px; text-align: right;">Total Fornecedor</th>
+                    <th style="width: 160px; text-align: right;">Economia Total</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-comparativo-mercado">
+                  <!-- Inserido dinamicamente via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== ABA HISTÓRICO DE ESTUDOS ==================== -->
+        <section class="tab-pane" id="pane-historico">
+          <div class="section-header">
+            <h3>9. Histórico de Estudos Salvos</h3>
+          </div>
+          <p class="section-desc">Acesse abaixo as simulações e estudos de viabilidade anteriores salvos localmente neste navegador, ou faça o upload de arquivos de backup.</p>
+          
+          <div class="card">
+            <div class="card-title">Estudos no Histórico</div>
+            <div class="table-container">
+              <table class="custom-table" id="table-historico">
+                <thead>
+                  <tr>
+                    <th>Nome do Estudo / Projeto</th>
+                    <th style="width: 180px;">Data de Gravação</th>
+                    <th style="width: 140px; text-align: right;">Volume Total (m³)</th>
+                    <th style="width: 160px; text-align: right;">Custo Interno</th>
+                    <th style="width: 160px; text-align: right;">Economia REIDI</th>
+                    <th style="width: 160px; text-align: right;">Economia Fornecedor</th>
+                    <th style="width: 250px; text-align: center;">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-historico">
+                  <!-- Inserido dinamicamente via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="border-left: 4px solid var(--accent-orange);">
+            <div class="card-title">Backup e Restauração de Histórico (Importar/Exportar)</div>
+            <p class="section-desc" style="margin-bottom: 12px;">Você pode baixar todo o histórico de simulações como um arquivo de texto compactado JSON para transferir de máquina ou fazer backup de segurança.</p>
+            <div style="display: flex; gap: 12px; align-items: center;">
+              <button class="btn btn-secondary" id="btn-export-history-json" style="background-color: rgba(139, 92, 246, 0.1); border-color: rgba(139, 92, 246, 0.2); color: #8b5cf6;">
+                Exportar Histórico (Download JSON)
+              </button>
+              <button class="btn btn-secondary" id="btn-trigger-import-json" style="background-color: rgba(0, 159, 227, 0.1); border-color: rgba(0, 159, 227, 0.2); color: var(--accent-cyan);">
+                Importar Histórico (Upload JSON)
+              </button>
+              <input type="file" id="input-import-history-json" accept=".json" style="display: none;">
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  
+  <!-- ==================== MODAL CONFIGURAÇÃO IA ==================== -->
+  <div class="modal-backdrop" id="modal-config-ai">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4>Configurações do Assistente Gemini IA</h4>
+        <button class="modal-close-btn" id="btn-ai-modal-close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Google Gemini API Key</label>
+          <input type="password" class="form-input" id="input-ai-api-key" placeholder="Insira sua API Key do Gemini">
+          <small style="display:block; margin-top:6px; color:var(--text-muted); font-size:0.75rem; line-height:1.4;">
+            A chave é salva localmente e é enviada diretamente apenas para os servidores do Google. 
+            Consiga sua chave de API gratuita no <a href="https://aistudio.google.com/" target="_blank" style="color:var(--accent-cyan); text-decoration:underline;">Google AI Studio</a>.
+          </small>
+        </div>
+        <div class="form-group">
+          <label>Modelo Generativo</label>
+          <select class="form-input" id="select-ai-model">
+            <option value="gemini-2.5-flash" selected>Gemini 2.5 Flash (Recomendado - Rápido e econômico)</option>
+            <option value="gemini-2.5-pro">Gemini 2.5 Pro (Parecer mais aprofundado)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-ai-modal-cancel">Cancelar</button>
+        <button class="btn btn-primary" id="btn-ai-modal-save">Salvar Configurações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL ADICIONAR TRAÇO ==================== -->
+  <div class="modal-backdrop" id="modal-add-tracao">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4>Adicionar Novo Traço de Concreto</h4>
+        <button class="modal-close-btn" id="btn-modal-close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Nome do Concreto</label>
+          <input type="text" class="form-input" id="input-modal-name" placeholder="Ex: Concreto de 35 MPa">
+        </div>
+        <div class="form-group">
+          <label>FCK (MPa)</label>
+          <input type="number" class="form-input" id="input-modal-fck" placeholder="Ex: 35" min="1">
+        </div>
+        <div class="form-group">
+          <label>Tipo de Concreto</label>
+          <input type="text" class="form-input" id="input-modal-tipo" value="Convencional">
+        </div>
+        <div class="form-group">
+          <label>Volume Estimado <span class="unit">m³</span></label>
+          <input type="number" class="form-input" id="input-modal-volume" placeholder="Ex: 1000" min="0">
+        </div>
+        <div class="form-group">
+          <label>Utilização</label>
+          <input type="text" class="form-input" id="input-modal-util" placeholder="Ex: Fundações, Lajes">
+        </div>
+        <div class="form-group">
+          <label>Observações</label>
+          <input type="text" class="form-input" id="input-modal-obs" placeholder="">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-modal-cancel">Cancelar</button>
+        <button class="btn btn-primary" id="btn-modal-save">Adicionar Traço</button>
+      </div>
+    </div>
+  </div>
+  <!-- ==================== MODAL SALVAR ESTUDO ==================== -->
+  <div class="modal-backdrop" id="modal-save-study">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4>Salvar Estudo no Histórico</h4>
+        <button class="modal-close-btn" id="btn-save-modal-close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Identificação do Estudo / Nome</label>
+          <input type="text" class="form-input" id="input-save-study-name" placeholder="Ex: Projeto Sol - Versão 1">
+          <small style="display:block; margin-top:6px; color:var(--text-muted); font-size:0.75rem;">
+            Este estudo será armazenado no banco local do seu navegador e listado na aba "Histórico".
+          </small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-save-modal-cancel">Cancelar</button>
+        <button class="btn btn-primary" id="btn-save-modal-confirm">Salvar Estudo</button>
+      </div>
+    </div>
+  </div>
+  
+  <script src="app.js?v=1.1.0"></script>
+</body>
+</html>
